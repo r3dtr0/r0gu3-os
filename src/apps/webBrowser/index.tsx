@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   ArrowLeft, ArrowRight, RotateCw, Home, Globe,
-  Bookmark, Plus, X, Loader2, Lock, Clock
+  Bookmark, Plus, X, Loader2, Lock, Clock, ExternalLink
 } from 'lucide-react';
 
 interface Tab {
@@ -152,7 +152,7 @@ export default function WebBrowser() {
           <Home size={15} style={{ color: 'var(--text-secondary)' }} />
         </button>
 
-        <form onSubmit={handleSubmit} className="flex items-center flex-1 mx-2">
+        <form onSubmit={handleSubmit} className="flex-1 flex items-center mx-2">
           <div className="flex items-center flex-1 rounded-md px-3 py-1.5 border" style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }}>
             <Lock size={12} className="mr-2 flex-shrink-0" style={{ color: 'var(--accent-lime)' }} />
             <input
@@ -166,6 +166,14 @@ export default function WebBrowser() {
           </div>
         </form>
 
+        <button
+          onClick={() => window.open(activeTab.url, '_blank', 'noopener,noreferrer')}
+          className="p-1.5 rounded hover:bg-white/5 transition"
+          title="Open in a regular browser tab (best for sites that block embeds)"
+          aria-label="Open current page in a new browser tab"
+        >
+          <ExternalLink size={15} style={{ color: 'var(--text-secondary)' }} />
+        </button>
         <button
           onClick={() => setShowHistory(!showHistory)}
           className="p-1.5 rounded hover:bg-white/5 transition"
