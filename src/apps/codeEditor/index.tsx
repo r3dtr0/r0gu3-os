@@ -72,11 +72,28 @@ export default function CodeEditor() {
   const lineNumbersRef = useRef<HTMLDivElement>(null);
   const [cursorLine, setCursorLine] = useState(1);
   const [cursorCol, setCursorCol] = useState(1);
+  const [showNewFile, setShowNewFile] = useState(false);
+  const [newFileName, setNewFileName] = useState('');
+  const [fileSearch, setFileSearch] = useState('');
+  const [showFileSearch, setShowFileSearch] = useState(false);
 
   const activeFile = openFiles.find(f => f.path === activeFilePath);
 
   const refreshVfs = () => setVfs([...getVfs()]);
-  void refreshVfs;
+
+  const createNewFile = () => {
+    let path = newFileName.trim().replace(/\\/g, '/').replace(/^\/+/, '');
+    if (!path || path.includes('..') || !/^[\w\-./ ]+$/.test(path)) return;
+    if (!path.includes('/')) path = `src/${path}`;
+    if (!path.includes('.')) path += '.txt';
+    if (readFile(path) !== null) return;
+    writeFile(path, '');
+    refreshVfs();
+    setExpandedDirs(prev => new Set([...prev, path.split('/')[0]]));
+    openFileFromTree(path);
+    setNewFileName('');
+    setShowNewFile(false);
+  };
 
   const openFileFromTree = (path: string) => {
     const existing = openFiles.find(f => f.path === path);
@@ -162,9 +179,17 @@ export default function CodeEditor() {
     return highlightCode(activeFile.content, activeFile.language);
   }, [activeFile?.content, activeFile?.language]);
 
+  const nodeMatches = (node: VfsNode, nodePath: string): boolean => {
+    if (!fileSearch.trim()) return true;
+    const needle = fileSearch.toLowerCase();
+    if (nodePath.toLowerCase().includes(needle)) return true;
+    return node.type === 'directory' && Boolean(node.children?.some(child => nodeMatches(child, `${nodePath}/${child.name}`)));
+  };
+
   const renderTree = (nodes: VfsNode[], path: string = '') => {
     return nodes.map(node => {
       const nodePath = path ? `${path}/${node.name}` : node.name;
+      if (!nodeMatches(node, nodePath)) return null;
       if (node.type === 'directory') {
         const isExpanded = expandedDirs.has(nodePath);
         return (
@@ -209,14 +234,25 @@ export default function CodeEditor() {
         <div className="flex items-center justify-between px-3 py-2 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
           <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Explorer</span>
           <div className="flex gap-1">
-            <button className="p-1 rounded hover:bg-white/10" style={{ color: 'var(--text-muted)' }}>
+            <button onClick={() => { setShowNewFile(true); setShowFileSearch(false); }} className="p-1 rounded hover:bg-white/10" style={{ color: 'var(--text-muted)' }} title="New local file" aria-label="New local file">
               <Plus size={12} />
             </button>
-            <button className="p-1 rounded hover:bg-white/10" style={{ color: 'var(--text-muted)' }}>
+            <button onClick={() => { setShowFileSearch(value => !value); setShowNewFile(false); }} className="p-1 rounded hover:bg-white/10" style={{ color: 'var(--text-muted)' }} title="Search local files" aria-label="Search local files">
               <Search size={12} />
             </button>
           </div>
         </div>
+        {showNewFile && (
+          <div className="p-2 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+            <input autoFocus value={newFileName} onChange={e => setNewFileName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') createNewFile(); if (e.key === 'Escape') setShowNewFile(false); }} placeholder="src/new-file.ts" aria-label="New file path" className="w-full px-2 py-1.5 rounded text-[10px] outline-none border bg-transparent" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }} />
+            <p className="text-[7px] mt-1.5" style={{ color: 'var(--text-muted)' }}>Enter to create · Esc to cancel</p>
+          </div>
+        )}
+        {showFileSearch && (
+          <div className="p-2 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+            <input autoFocus value={fileSearch} onChange={e => setFileSearch(e.target.value)} placeholder="Filter files…" aria-label="Filter files" className="w-full px-2 py-1.5 rounded text-[10px] outline-none border bg-transparent" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }} />
+          </div>
+        )}
         <div className="flex-1 overflow-y-auto py-1">
           {renderTree(vfs)}
         </div>
