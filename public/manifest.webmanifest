@@ -1,0 +1,13 @@
+{
+  "name": "R0GU3 OS — Personal Web Desktop",
+  "short_name": "R0GU3 OS",
+  "description": "A colorful, local-first personal desktop with ten useful apps.",
+  "start_url": "./index.html#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060a0d",
+  "theme_color": "#091216",
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

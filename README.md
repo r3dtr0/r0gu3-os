@@ -1,156 +1,116 @@
-# R0GU3 OS v2.2 — Web-Based Linux Desktop Environment
+# R0GU3 OS 5.0
 
-A fully functional web-based Linux desktop environment that runs entirely in your browser. No server required. Supports full offline use via Service Worker and can be launched from a USB drive via the `file://` protocol.
+A colorful, local-first personal web desktop built with React 19, TypeScript, Vite, Tailwind CSS, and a custom WebGL2 renderer. It runs as a hosted app, an installable PWA, or a self-contained offline desktop from a USB drive.
 
-![R0GU3 OS](https://img.shields.io/badge/R0GU3-OS-cyan?style=for-the-badge&logo=linux&logoColor=cyan)
-![Version](https://img.shields.io/badge/Version-2.2-magenta?style=for-the-badge)
-![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript)
-![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?style=for-the-badge&logo=tailwindcss)
+## Desktop
 
----
+- Ten existing productivity apps in persistent, focusable windows
+- Drag, resize, minimize, maximize, close, and show-desktop controls
+- Searchable application launcher (`Ctrl/Cmd + K`)
+- Live GPU wallpaper with damped pointer response and a CSS fallback
+- Three wallpaper styles, six accents, adjustable glow, speed, glass depth, and render quality
+- Desktop agenda and system widgets
+- Responsive full-screen app layout on small screens
+- Reduced-motion support and optional synthesized interface sounds
 
-## Features
+## Applications
 
-### Desktop Environment
-- **Live animated wallpaper** — Drifting neon color blobs with floating particles
-- **Desktop icons** — Left-aligned app shortcuts with colored icon badges
-- **Top status bar** — CPU, WiFi, battery, clock, system menus
-- **Bottom taskbar** — App launcher with active indicators and tooltips
-- **Widgets** — Live clock, system info panel
-- **Glassmorphism UI** — Frosted glass panels with backdrop blur
+| App | Purpose |
+| --- | --- |
+| Web Browser | Tabs, bookmarks, history, sandboxed embeds, and external-tab launch |
+| Notes | Searchable, pinnable local notes |
+| Code Editor | Virtual files, file creation/search, syntax colors, and local save |
+| Music Player | Playlists, playback controls, and visualizer |
+| Calendar | Events and month/week/day views |
+| Todo | Tasks, categories, priorities, and completion tracking |
+| PassVault | User-created master password, PBKDF2-SHA-256, AES-GCM, and secure generation |
+| JSON Formatter | Formatting, validation, and tree inspection |
+| Color Picker | Color conversion and palette tools |
+| Hash Generator | Local hash generation and comparison |
 
-### 10 Built-in Apps
+## Settings
 
-| App | Description | Icon Color |
-|-----|-------------|------------|
-| Web Browser | iframe-based with tabs, bookmarks, history | Cyan |
-| Notes | Rich text note-taking with search & pinning | Amber |
-| Code Editor | Monaco-style editor with file tree & syntax highlight | Green |
-| Music Player | Playlist management with visualizer | Fuchsia |
-| Calendar | Month view, events & reminders | Purple |
-| Todo | Task management with categories & priorities | Teal |
-| Password Manager | Encrypted vault with password generator | Red |
-| JSON Formatter | Prettify, minify, validate & tree view | Indigo |
-| Color Picker | HSL/RGB/HEX with palette generator | Pink |
-| Hash Generator | MD5, SHA-1, SHA-256, SHA-512 | Orange |
+The original application showcase is in **Settings → About**. Working panels also cover appearance, sound, account lock, storage export/import, network status, and system reset.
 
-### OS Features
-- **Offline support** — Service Worker caches all assets
-- **file:// protocol compatible** — Runs from USB without a server
-- **HashRouter** — Works with static file hosting
-- **Settings panel** — About, Display, Sound, Account, Storage, Network, System tabs
-- **Keyboard shortcuts** — `Ctrl+K` for shortcuts help
-- **Neon color system** — Cyan, magenta, lime, orange, purple accents
+## Run locally
 
----
+Requirements: Node.js 20 or newer.
 
-## Quick Start
-
-### Option 1: Visit Online
-Open in any modern browser:
-```
-https://xorvydkdxmrwa.kimi.page
-```
-
-### Option 2: Open Locally
-1. Download the latest release ZIP
-2. Extract to any folder
-3. Open `index.html` in your browser
-4. Works offline — no internet required after first load
-
-### Option 3: USB Drive (file:// protocol)
-1. Extract the ZIP to your USB drive
-2. Open `index.html` directly from the USB
-3. Full functionality without any server
-
-### Option 4: Ventoy USB
-1. Copy the ISO file to your Ventoy USB drive
-2. Boot from USB
-3. R0GU3 OS auto-launches in fullscreen kiosk mode
-
----
-
-## Project Structure
-
-```
-R0GU3-OS/
-  src/
-    pages/
-      Home.tsx          # OS desktop with live wallpaper
-      Settings.tsx      # Settings panel with About tab
-    apps/               # 10 application modules
-      webBrowser/
-      notes/
-      codeEditor/
-      musicPlayer/
-      calendar/
-      todo/
-      passwordManager/
-      jsonFormatter/
-      colorPicker/
-      hashGenerator/
-    components/
-      Layout.tsx        # OS chrome (status bar + taskbar)
-      AnimatedBackground.tsx  # Live wallpaper
-      Particles.tsx     # Floating neon particles
-      ui/               # shadcn/ui components
-  public/
-    sw.js               # Offline service worker
-  dist/                 # Production build output
-  index.html
-  package.json
-  vite.config.ts
-  tailwind.config.js
-  tsconfig.json
-```
-
----
-
-## Development
-
-### Prerequisites
-- Node.js 20+
-- npm
-
-### Setup
 ```bash
-git clone https://github.com/r3dtr0/r0gu3-os.git
-cd r0gu3-os
 npm install
-```
-
-### Development Server
-```bash
 npm run dev
 ```
 
-### Production Build
+Production build:
+
 ```bash
 npm run build
+npm run preview
 ```
 
-The `dist/` folder contains the static site ready for deployment.
+The production output is in `dist/`. Vite uses relative asset paths and the app uses `HashRouter` for static hosting.
 
----
+To rebuild the complete portable installer archive:
 
-## Tech Stack
+```bash
+python3 scripts/build-usb.py
+```
 
-- **React 19** + TypeScript
-- **Vite 7** — Build tool
-- **Tailwind CSS 3.4** — Utility-first styling
-- **shadcn/ui** — Component library (40+ components)
-- **Lucide React** — Icons
-- **HashRouter** — SPA routing for static hosting
-- **Service Worker** — Offline support
-- **Canvas 2D** — Animated background & particles
+This writes `release/R0GU3-OS-v5-USB-Installer.zip` using the templates in `usb/`.
 
----
+## USB edition
+
+Use the separate **R0GU3 OS 5.0 USB Installer** archive:
+
+- **Windows:** extract everything and run `INSTALL-WINDOWS.bat`. Windows PowerShell is sufficient; Python is not required.
+- **macOS / Linux:** run `INSTALL-MAC-LINUX.command`, or `python3 Install-R0GU3-USB.py`.
+- Choose a USB destination, username, and password.
+- Open `OPEN-R0GU3-OS.html` on the finished USB.
+
+The USB payload embeds its JavaScript and CSS in `index.html`. This is intentional: Chromium commonly blocks external ES modules under `file://`. The USB copy does not need a server, Service Worker, Python, or PowerShell after installation.
+
+### USB security and autorun boundaries
+
+- Modern Windows, macOS, and Linux commonly block USB autorun. The reliable method is the included one-click launcher; automatic execution is not promised.
+- USB credentials are stored as a random salt and PBKDF2-SHA-256 hash with 310,000 iterations, never as plaintext.
+- This login gates the browser interface. It is **not full-disk encryption** and does not prevent inspection of static USB files.
+- The browser is the isolation boundary. The app does not silently access host files, execute native shell commands, or write back to the USB.
+- Browser-local data is tied to the browser, device, and origin. Use **Settings → Storage & data** to export/import a profile when moving computers.
+- PassVault uses authenticated AES-GCM encryption with a key derived from its own master password. There is no recovery service.
+- External websites still need internet and may refuse embedded display. Web Browser includes an external-tab action.
+
+## PWA and offline updates
+
+`public/manifest.webmanifest` and local icons support installation. The Service Worker is registered only over HTTP(S), uses network-first HTML, and cleans old R0GU3 caches. USB `file://` launches are independent of Service Worker support.
+
+## Source layout
+
+```text
+src/
+  apps/                 Ten application modules
+  components/
+    Layout.tsx          Status bar, dock, quick settings, and session menu
+    LiveWallpaper.tsx   WebGL2 shader and fallback
+  core/filesystem.ts    Code Editor virtual file system
+  data/apps.tsx         Shared application registry
+  os/
+    OSContext.tsx       Window, preference, sound, and session state
+    Desktop.tsx         Icons, greeting, and widgets
+    WindowManager.tsx   Persistent application windows
+    Launcher.tsx        Searchable command center
+    AccessScreen.tsx    Boot, USB login, and lock screen
+  pages/Settings.tsx    Showcase and working settings panels
+public/
+  icons/                Local PWA icons
+  manifest.webmanifest
+  r0gu3-config.js       Open preview default; replaced by USB installer
+  sw.js
+```
+
+## Repository
+
+https://github.com/r3dtr0/r0gu3-os
 
 ## License
 
-MIT License — feel free to use, modify, and distribute.
-
----
-
-Built with passion by the R0GU3 team.
+MIT
